@@ -1,0 +1,65 @@
+# Build output
+target/
+build/
+out/
+bin/
+*.jar
+*.war
+*.class
+
+# Maven / Gradle
+.mvn/timing.properties
+.gradle/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Logs, dumps, temp
+*.log
+logs/
+hs_err_pid*
+replay_pid*
+*.hprof
+*.tmp
+*.bak
+
+# Secrets and local overrides — never commit
+.env
+.env.*
+*-local.properties
+*-local.yml
+application-local.*
+*.pem
+*.key
+*.p12
+*.jks
+
+# Spring Boot
+.attach_pid*
+spring.log
+
+# IDEs
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.classpath
+.project
+.settings/
+.factorypath
+nbproject/
+*.sublime-*
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Node — for any front-end living inside projects/
+node_modules/
+dist/
+.cache/
+npm-debug.log*
+yarn-error.log*

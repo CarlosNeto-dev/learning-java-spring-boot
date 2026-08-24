@@ -1,0 +1,37 @@
+{
+  // Personal experiments. Full image (Dockerfile stage "full").
+  // `jshell` gives a Java REPL without scaffolding a project.
+  "name": "Spring Boot - Playground",
+  "dockerComposeFile": ["../../docker/docker-compose.yml"],
+  "service": "playground",
+  "workspaceFolder": "/app",
+
+  // Start only this service. Without it, opening one devcontainer starts all
+  // three environments.
+  "runServices": ["playground"],
+
+  // Leave the other environments running when this window closes.
+  // Stop everything with: docker compose -f docker/docker-compose.yml down
+  "shutdownAction": "none",
+
+  // No forwardPorts: docker-compose.yml already publishes this service on
+  // host ports 8081 (app) and 5006 (debugger). Declaring container port 8080
+  // here would make VS Code open a second, competing forward on host 8080 —
+  // and all three environments would fight over it.
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "vscjava.vscode-java-pack",
+        "vmware.vscode-spring-boot",
+        "vscjava.vscode-spring-initializr",
+        "redhat.vscode-xml",
+        "redhat.vscode-yaml"
+      ],
+      "settings": {
+        "java.configuration.updateBuildConfiguration": "automatic",
+        "files.exclude": { "**/target": true }
+      }
+    }
+  }
+}

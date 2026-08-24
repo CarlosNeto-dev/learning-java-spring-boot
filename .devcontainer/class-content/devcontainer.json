@@ -1,0 +1,35 @@
+{
+  // Coursework. Minimal image (Dockerfile stage "base"): JDK 21, Maven, git,
+  // curl. Extra tooling belongs in each exercise's pom.xml.
+  "name": "Spring Boot - Class Content",
+  "dockerComposeFile": ["../../docker/docker-compose.yml"],
+  "service": "class-content",
+  "workspaceFolder": "/app",
+
+  // Start only this service. Without it, opening one devcontainer starts all
+  // three environments.
+  "runServices": ["class-content"],
+
+  // Leave the other environments running when this window closes.
+  // Stop everything with: docker compose -f docker/docker-compose.yml down
+  "shutdownAction": "none",
+
+  // No forwardPorts: docker-compose.yml already publishes this service on
+  // host ports 8082 (app) and 5005 (debugger). Declaring container port 8080
+  // here would make VS Code open a second, competing forward on host 8080 —
+  // and all three environments would fight over it.
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "vscjava.vscode-java-pack",
+        "vmware.vscode-spring-boot",
+        "vscjava.vscode-spring-initializr"
+      ],
+      "settings": {
+        "java.configuration.updateBuildConfiguration": "automatic",
+        "files.exclude": { "**/target": true }
+      }
+    }
+  }
+}

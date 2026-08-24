@@ -1,0 +1,35 @@
+# Optional NVIDIA GPU reservation. Compose merges any file named exactly
+# "docker-compose.override.yml" automatically, so `docker compose up` picks
+# this up with no extra flag.
+#
+# Requires an NVIDIA GPU, its driver, and the NVIDIA Container Toolkit on the
+# host. Without those it is an unused reservation and changes nothing.
+# To skip it: docker compose -f docker-compose.yml up
+
+services:
+  class-content:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: ["gpu"]
+
+  playground:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: ["gpu"]
+
+  projects:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: ["gpu"]

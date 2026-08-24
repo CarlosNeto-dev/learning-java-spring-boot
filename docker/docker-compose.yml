@@ -1,0 +1,107 @@
+# Three development environments, one per top-level folder, all built from
+# docker/Dockerfile. Each mounts its folder from the host, so edits apply
+# immediately.
+#
+#   service         host ports        stage
+#   class-content   8082, 5005        base  (minimal)
+#   playground      8081, 5006        full
+#   projects        8083, 5007        full
+#   projects-prod   8084              production  (profile "prod")
+#
+# The dev containers idle on `sleep infinity`. Start the app from inside:
+#   ./mvnw spring-boot:run
+#   ./mvnw spring-boot:run -Dspring-boot.run.jvmArguments="$JAVA_DEBUG_OPTS"
+#
+# Healthchecks run INSIDE the container, so they target port 8080 — never the
+# host port. They try /actuator/health and fall back to / for projects without
+# spring-boot-starter-actuator. Expect "unhealthy" until you start the app;
+# nothing depends on health, so it only reports status.
+
+services:
+  class-content:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: base
+    container_name: learning-spring-boot-class-content
+    volumes:
+      - ../class-content:/app
+      - maven-cache:/home/mvn-cache
+    ports:
+      - "8082:8080"
+      - "5005:5005"
+    stdin_open: true
+    tty: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:8080/actuator/health || curl -fs http://localhost:8080/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+
+  playground:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: full
+    container_name: learning-spring-boot-playground
+    volumes:
+      - ../playground:/app
+      - maven-cache:/home/mvn-cache
+    ports:
+      - "8081:8080"
+      - "5006:5005"
+    stdin_open: true
+    tty: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:8080/actuator/health || curl -fs http://localhost:8080/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+
+  projects:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: full
+    container_name: learning-spring-boot-projects
+    volumes:
+      - ../projects:/app
+      - maven-cache:/home/mvn-cache
+    ports:
+      - "8083:8080"
+      - "5007:5005"
+    stdin_open: true
+    tty: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:8080/actuator/health || curl -fs http://localhost:8080/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+
+  # Production image of the projects/ app. Compiles during build, so it only
+  # works once projects/ has a pom.xml — kept behind a profile until then:
+  #   docker compose --profile prod up projects-prod
+  projects-prod:
+    profiles: ["prod"]
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: production
+      args:
+        APP_DIR: projects
+    container_name: learning-spring-boot-projects-prod
+    ports:
+      - "8084:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:8080/actuator/health || curl -fs http://localhost:8080/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+volumes:
+  # Shared ~/.m2 so recreating a container does not re-download Spring.
+  maven-cache:

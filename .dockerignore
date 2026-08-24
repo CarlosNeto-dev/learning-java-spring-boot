@@ -1,0 +1,27 @@
+# Version control
+.git
+.gitignore
+
+# IDE / editor clutter
+.idea
+.vscode
+*.iml
+
+# Dev Containers config is not needed inside the image
+.devcontainer
+
+# Docs and agent instructions — repository-level, never shipped in an image
+**/CLAUDE.md
+**/README*.md
+docs/
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Build output — rebuilt inside the container
+**/target/
+**/build/
+
+# Logs
+*.log
