@@ -6,7 +6,7 @@
 #   build       compiles the jar (internal)
 #   production  lean JRE runtime             -> projects-prod
 #
-# Ports below are the ones INSIDE the container; every stage uses 8080 for
+# Ports below are the ones INSIDE the container; every stage uses 8081 for
 # the app and 5005 for the debugger. Host ports are set in docker-compose.yml.
 #
 # Test and lint tools (JUnit, Checkstyle, JaCoCo, SpotBugs) are NOT installed
@@ -29,10 +29,10 @@ RUN mkdir -p /home/mvn-cache
 
 # Remote debugging. The JDWP agent ships with the JVM, so this works in every
 # stage. Start the app with:
-#   ./mvnw spring-boot:run -Dspring-boot.run.jvmArguments="$JAVA_DEBUG_OPTS"
+#   mvn spring-boot:run -Dspring-boot.run.jvmArguments="$JAVA_DEBUG_OPTS"
 ENV JAVA_DEBUG_OPTS="-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005"
 
-EXPOSE 8080 5005
+EXPOSE 8081 5005
 # Idle container for a devcontainer to attach to; start the app yourself.
 CMD ["sleep", "infinity"]
 
@@ -48,7 +48,7 @@ RUN apt-get update \
         less vim nano unzip zip make \
     && rm -rf /var/lib/apt/lists/*
 
-EXPOSE 8080 5005
+EXPOSE 8081 5005
 CMD ["sleep", "infinity"]
 
 # ---------- build ----------
@@ -71,5 +71,5 @@ RUN apk add --no-cache curl \
 COPY --from=build --chown=spring:spring /app/target/*.jar app.jar
 USER spring
 
-EXPOSE 8080
+EXPOSE 8081
 ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75.0", "-jar", "app.jar"]

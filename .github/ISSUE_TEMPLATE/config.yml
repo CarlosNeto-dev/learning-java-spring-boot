@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 📖 Repository documentation
+    url: https://github.com/CarlosNeto-dev/learning-java-spring-boot#readme
+    about: Ports, quick start, debugging and troubleshooting are covered in the README.
+  - name: 🍃 Spring Boot reference documentation
+    url: https://docs.spring.io/spring-boot/index.html
+    about: Questions about Spring Boot itself belong upstream, not in this repository.

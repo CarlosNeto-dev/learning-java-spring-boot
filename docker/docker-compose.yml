@@ -4,18 +4,17 @@
 #
 #   service         host ports        stage
 #   class-content   8082, 5005        base  (minimal)
-#   playground      8081, 5006        full
+#   playground      8085, 5006        full
 #   projects        8083, 5007        full
 #   projects-prod   8084              production  (profile "prod")
 #
 # The dev containers idle on `sleep infinity`. Start the app from inside:
-#   ./mvnw spring-boot:run
-#   ./mvnw spring-boot:run -Dspring-boot.run.jvmArguments="$JAVA_DEBUG_OPTS"
+#   mvn spring-boot:run
+#   mvn spring-boot:run -Dspring-boot.run.jvmArguments="$JAVA_DEBUG_OPTS"
 #
-# Healthchecks run INSIDE the container, so they target port 8080 — never the
-# host port. They try /actuator/health and fall back to / for projects without
-# spring-boot-starter-actuator. Expect "unhealthy" until you start the app;
-# nothing depends on health, so it only reports status.
+# Only projects-prod has a healthcheck: it runs a real, finished app. The dev
+# containers idle on purpose, so a healthcheck there would just report
+# "unhealthy" forever.
 
 services:
   class-content:
@@ -28,16 +27,10 @@ services:
       - ../class-content:/app
       - maven-cache:/home/mvn-cache
     ports:
-      - "8082:8080"
+      - "8082:8081"
       - "5005:5005"
     stdin_open: true
     tty: true
-    healthcheck:
-      test: ["CMD-SHELL", "curl -fs http://localhost:8080/actuator/health || curl -fs http://localhost:8080/ || exit 1"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 40s
 
   playground:
     build:
@@ -49,16 +42,10 @@ services:
       - ../playground:/app
       - maven-cache:/home/mvn-cache
     ports:
-      - "8081:8080"
+      - "8085:8081"
       - "5006:5005"
     stdin_open: true
     tty: true
-    healthcheck:
-      test: ["CMD-SHELL", "curl -fs http://localhost:8080/actuator/health || curl -fs http://localhost:8080/ || exit 1"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 40s
 
   projects:
     build:
@@ -70,16 +57,10 @@ services:
       - ../projects:/app
       - maven-cache:/home/mvn-cache
     ports:
-      - "8083:8080"
+      - "8083:8081"
       - "5007:5005"
     stdin_open: true
     tty: true
-    healthcheck:
-      test: ["CMD-SHELL", "curl -fs http://localhost:8080/actuator/health || curl -fs http://localhost:8080/ || exit 1"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 40s
 
   # Production image of the projects/ app. Compiles during build, so it only
   # works once projects/ has a pom.xml — kept behind a profile until then:
@@ -94,9 +75,12 @@ services:
         APP_DIR: projects
     container_name: learning-spring-boot-projects-prod
     ports:
-      - "8084:8080"
+      - "8084:8081"
+    # Runs inside the container, so it targets 8081 — never the host port.
+    # The fallback omits curl -f on purpose: without spring-boot-starter-actuator
+    # there is no health endpoint, and a 404 from / still proves Tomcat is up.
     healthcheck:
-      test: ["CMD-SHELL", "curl -fs http://localhost:8080/actuator/health || curl -fs http://localhost:8080/ || exit 1"]
+      test: ["CMD-SHELL", "curl -fs http://localhost:8081/actuator/health || curl -s -o /dev/null http://localhost:8081/ || exit 1"]
       interval: 30s
       timeout: 5s
       retries: 3

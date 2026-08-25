@@ -1,0 +1,45 @@
+name: ✨ Improvement
+description: Suggest a change to the tooling, the containers, or the documentation.
+title: "[Improvement]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Docker / Compose
+        - Dev Containers
+        - Documentation (README / CLAUDE.md)
+        - Testing and code quality tooling
+        - class-content
+        - playground
+        - projects
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is awkward today
+      description: Describe the friction first. A proposal is easier to judge against a concrete problem.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+    validations:
+      required: true
+
+  - type: textarea
+    id: impact
+    attributes:
+      label: Which environments does it touch?
+      description: |
+        Worth thinking through explicitly. The three environments share one
+        Dockerfile and one Compose file, so a change meant for one often
+        reaches all three. Note also whether it changes any host port — those
+        numbers are repeated across the READMEs and the CLAUDE.md files, and
+        nothing in the code enforces them.

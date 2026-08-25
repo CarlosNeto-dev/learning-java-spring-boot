@@ -1,0 +1,70 @@
+name: 🐛 Bug report
+description: Something in the code or the container setup does not work as documented.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before filing: the containers idle on purpose and start no application
+        on their own, and only `projects-prod` has a healthcheck. Neither is a
+        bug. Everything else is fair game.
+
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Environment
+      description: Which of the three does this happen in?
+      options:
+        - class-content (host 8082, stage base)
+        - playground (host 8085, stage full)
+        - projects (host 8083, stage full)
+        - projects-prod (host 8084, stage production)
+        - Docker / Compose setup itself
+        - Documentation
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you observed, and what you expected instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Include the exact commands, and say whether you ran them on the host or inside a container.
+      placeholder: |
+        1. docker compose -f docker/docker-compose.yml up -d class-content
+        2. Inside the container: cd /app/exercises/challange-01 && mvn spring-boot:run
+        3. On the host: curl http://localhost:8082/jogos
+        4. ...
+      render: shell
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant output
+      description: Stack trace, Maven output, or `docker compose logs`. Paste the error itself, not a screenshot of it.
+      render: shell
+
+  - type: input
+    id: how-started
+    attributes:
+      label: How was the container started?
+      placeholder: "VS Code Dev Containers, or docker compose up -d"
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I confirmed the host port matches the environment (8082 / 8083 / 8084 / 8085) — inside a container the app always listens on 8081.
+          required: true
+        - label: I rebuilt with `docker compose -f docker/docker-compose.yml build --no-cache` and the problem persists.

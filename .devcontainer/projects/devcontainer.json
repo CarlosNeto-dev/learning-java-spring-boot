@@ -16,8 +16,8 @@
   "shutdownAction": "none",
 
   // No forwardPorts: docker-compose.yml already publishes this service on
-  // host ports 8083 (app) and 5007 (debugger). Declaring container port 8080
-  // here would make VS Code open a second, competing forward on host 8080 —
+  // host ports 8083 (app) and 5007 (debugger). Declaring container port 8081
+  // here would make VS Code open a second, competing forward on host 8081 —
   // and all three environments would fight over it.
 
   "customizations": {

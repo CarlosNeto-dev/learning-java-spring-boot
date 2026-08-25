@@ -1,0 +1,20 @@
+# Code owners for learning-spring-boot.
+#
+# Every entry is a glob followed by the accounts responsible for it. The LAST
+# matching pattern wins, so the more specific rules go further down. Owners are
+# requested for review automatically on any pull request touching their files.
+
+# Default owner for everything not matched below.
+*                       @CarlosNeto-dev
+
+# Container and CI configuration. A change here affects all three environments
+# at once, which is exactly the kind of change worth a second look.
+/docker/                @CarlosNeto-dev
+/.devcontainer/         @CarlosNeto-dev
+/.github/               @CarlosNeto-dev
+
+# The graded college project.
+/projects/              @CarlosNeto-dev
+
+# Coursework.
+/class-content/         @CarlosNeto-dev

@@ -1,0 +1,55 @@
+name: 🎓 New exercise
+description: Track an assignment to be added under class-content/exercises/.
+title: "[Exercise]: "
+labels: ["exercise", "class-content"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One issue per exercise. Each exercise is a self-contained Maven project
+        with its own `pom.xml` and its own `README.md` — there is no aggregator
+        POM, and exercises never share code.
+
+  - type: input
+    id: folder
+    attributes:
+      label: Folder name
+      description: Lowercase, hyphenated, numbered in the order it was assigned.
+      placeholder: challange-02
+    validations:
+      required: true
+
+  - type: textarea
+    id: statement
+    attributes:
+      label: What the assignment asks for
+      description: The requirements as given in class, so the finished code can be checked against them later.
+    validations:
+      required: true
+
+  - type: textarea
+    id: concepts
+    attributes:
+      label: Concepts it should demonstrate
+      description: What this exercise is meant to teach — the thing the README should end up explaining.
+      placeholder: |
+        - Dependency injection through the constructor
+        - @Service and the separation from @RestController
+    validations:
+      required: true
+
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Required dependencies and plugins
+      description: Maven coordinates. Remember these belong in the exercise's pom.xml, never in the Docker image.
+      render: xml
+
+  - type: checkboxes
+    id: done
+    attributes:
+      label: Definition of done
+      options:
+        - label: "`mvn clean package` succeeds inside the class-content container"
+        - label: Endpoints verified with curl from the host on port 8082
+        - label: "`README.md` and `README.pt-BR.md` written, explaining what the exercise demonstrates"
